@@ -1,0 +1,24 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+.env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDEs y Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema
+Thumbs.db
+desktop.ini
+
+# Otros
+pip/
+Registro de objetivos.txt
