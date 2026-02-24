@@ -1,56 +1,82 @@
 import cv2
 from pyzbar.pyzbar import decode
 import numpy as np
+import time
+import winsound  # Librería nativa de Windows para sonidos
+from database import init_db, save_barcode
 
-# Inicializar la captura de video desde la cámara (usualmente el índice 0)
+# Inicializar la base de datos
+init_db()
+
+# Inicializar la captura de video desde la cámara
 cap = cv2.VideoCapture(0)
 
 if not cap.isOpened():
     print("Error: No se pudo abrir la cámara.")
     exit()
 
-print("Cámara iniciada. Presiona 'q' en la ventana de video para salir.")
+print("Lector mejorado iniciado.")
+print("Zona de detección activa. Presiona 'q' para salir.")
+
+# Configuración de tiempo para el retraso entre escaneos
+last_scan_time = 0
+SCAN_DELAY = 1.0  # 1 segundo de espera entre escaneos
 
 while True:
-    # Capturar un fotograma de la cámara
     ret, frame = cap.read()
     if not ret:
-        print("No se pudo recibir el fotograma. Saliendo...")
         break
 
-    # Decodificar los códigos de barras en el fotograma
-    # La función 'decode' de pyzbar devuelve una lista de objetos de código de barras
-    barcodes = decode(frame)
+    # Obtener dimensiones del frame para calcular el ROI (Zona de Interés)
+    height, width, _ = frame.shape
+    
+    # Definir un rectángulo central (el 40% del área central)
+    roi_width, roi_height = int(width * 0.4), int(height * 0.4)
+    x1 = (width - roi_width) // 2
+    y1 = (height - roi_height) // 2
+    x2 = x1 + roi_width
+    y2 = y1 + roi_height
 
-    # Iterar sobre todos los códigos de barras detectados
+    # Dibujar la "Zona de Detección" en el frame original (Visual)
+    # Rectángulo blanco con grosor 2
+    cv2.rectangle(frame, (x1, y1), (x2, y2), (255, 255, 255), 2)
+    cv2.putText(frame, "ZONA DE DETECCION", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+
+    # Extraer el ROI para procesar solo esa área (Recorte)
+    roi_frame = frame[y1:y2, x1:x2]
+
+    # Decodificar solo en el área del ROI
+    barcodes = decode(roi_frame)
+
+    current_time = time.time()
+
     for barcode in barcodes:
-        # Extraer los datos y el tipo de código de barras
         barcode_data = barcode.data.decode('utf-8')
         barcode_type = barcode.type
 
-        # Imprimir la información en la consola
-        print(f"Tipo: {barcode_type}, Datos: {barcode_data}")
+        # Verificar si ha pasado suficiente tiempo desde el último escaneo
+        if (current_time - last_scan_time) > SCAN_DELAY:
+            # Intentar guardar en la base de datos
+            if save_barcode(barcode_data):
+                print(f"✅ Código detectado en zona: {barcode_data}")
+                
+                # Feedback Sonoro: Pitido de sistema (Frecuencia, Duración ms)
+                winsound.Beep(1000, 200) 
+                
+                last_scan_time = current_time
 
-        # Extraer las coordenadas del polígono que rodea el código de barras
-        # y dibujar un rectángulo alrededor
-        (x, y, w, h) = barcode.rect
-        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+        # Dibujar rectángulo en el frame original (ajustando coordenadas del ROI al frame)
+        (rx, ry, rw, rh) = barcode.rect
+        cv2.rectangle(frame, (x1 + rx, y1 + ry), (x1 + rx + rw, y1 + ry + rh), (0, 255, 0), 2)
+        cv2.putText(frame, f"{barcode_type}: {barcode_data}", (x1 + rx, y1 + ry - 10), 
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
 
-        # Preparar el texto para mostrarlo en el video
-        text = f"{barcode_type}: {barcode_data}"
-        
-        # Poner el texto encima del rectángulo
-        cv2.putText(frame, text, (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+    # Mostrar el video final
+    cv2.imshow('Lector Preciso con Zona de Deteccion', frame)
 
-
-    # Mostrar el fotograma resultante en una ventana
-    cv2.imshow('Lector de Código de Barras', frame)
-
-    # Esperar 1 ms y verificar si se presionó la tecla 'q' para salir
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
-# Liberar la captura de video y cerrar todas las ventanas de OpenCV
 cap.release()
 cv2.destroyAllWindows()
-print("Recursos liberados y programa finalizado.")
+print("Lector finalizado.")

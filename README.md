@@ -1,67 +1,110 @@
-# 🔍 Lector de Código de Barras 1D
+# 🔍 Lector de Código de Barras
 
-![Python Version](https://img.shields.io/badge/python-3.x-blue.svg)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green.svg)
-![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)
+![Python](https://img.shields.io/badge/Python-3.x-blue)
+![Flask](https://img.shields.io/badge/Flask-Web-green)
+![OpenCV](https://img.shields.io/badge/OpenCV-Visión%20computacional-green)
 
-Un lector de códigos de barras robusto y eficiente desarrollado en Python, que utiliza la potencia de **OpenCV** para el procesamiento de imágenes en tiempo real y **PyZbar** para la decodificación precisa de simbologías 1D.
+Aplicación completa para escanear códigos de barras 1D usando la cámara web y gestionarlos desde una interfaz web.
 
-## ⭐ Características
+## 🚀 Abrir con un Clic
 
-- 🎥 **Escaneo en tiempo real**: Procesa video directamente desde tu webcam.
-- 🎯 **Detección Visual**: Dibuja rectángulos identificativos sobre los códigos detectados.
-- ⌨️ **Interfaz Intuitiva**: Muestra el contenido del código directamente en el feed de video.
-- ⚡ **Rápido y Ligero**: Optimizado para funcionar con baja latencia.
+### Opción 1: GitHub Codespaces (Recomendado)
+[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?repo=Crojor88/CODBAR)
 
-## 🛠️ Tecnologías
+> Con un clic puedes ejecutar el proyecto en la nube sin instalar nada.
 
-Este proyecto utiliza el siguiente stack tecnológico:
+### Opción 2: Ejecutar localmente
 
-- **[Python](https://www.python.org/):** Lenguaje de programación principal.
-- **[OpenCV (cv2)](https://opencv.org/):** Para la captura y manipulación de video.
-- **[PyZbar](https://pypi.org/project/pyzbar/):** Para la decodificación de códigos de barras.
-- **[NumPy](https://numpy.org/):** Para el procesamiento matemático de fotogramas.
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/Crojor88/CODBAR.git
+cd CODBAR
 
-## 🚀 Instalación y Uso
+# 2. Instalar dependencias
+pip install -r requirements.txt
 
-### Requisitos Previos
+# 3. Ejecutar el lector de códigos de barras
+python barcode_reader.py
+```
 
-- Tener instalado Python 3.x.
-- Una cámara/webcam conectada.
+---
 
-### Configuración
+## 📋 Funcionalidades
 
-1. **Clona el repositorio:**
-   ```bash
-   git clone https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-   cd "Lector codigo de barras"
-   ```
+| Módulo | Descripción |
+|--------|-------------|
+| **Lector (barcode_reader.py)** | Escanea códigos de barras en tiempo real usando la webcam. Dibuja un recuadro de detección central. Emite un pitido al detectar un código y lo guarda en la base de datos. |
+| **Web (app.py)** | Interfaz web para ver, editar y eliminar los productos escaneados. |
 
-2. **Crea un entorno virtual (opcional pero recomendado):**
-   ```bash
-   python -m venv venv
-   # En Windows
-   source venv/Scripts/activate
-   ```
+---
 
-3. **Instala las dependencias:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+## 🛠️ Requisitos
 
-   > [!NOTE]
-   > Dependiendo de tu sistema operativo, es posible que necesites instalar la librería compartida de `zbar`. Consulta la documentación de `pyzbar` para más detalles.
+- Python 3.8+
+- Webcam
+- Windows/Linux/Mac
 
-### Ejecución
+### Dependencias
+```
+opencv-python
+pyzbar
+flask
+```
 
-Simplemente ejecuta el script principal:
+---
+
+## 📖 Cómo Usar
+
+### 1. Ejecutar el Lector de Códigos
 
 ```bash
 python barcode_reader.py
 ```
 
-Presiona la tecla **'q'** para cerrar la aplicación de forma segura.
+- Se abrirá una ventana con la cámara
+- Coloca el código de barras en el recuadro central
+- El sistema detectará el código, emitirá un pitido y lo guardará automáticamente
+- Presiona **'q'** para salir
+
+### 2. Ver los Productos Escaneados
+
+```bash
+python app.py
+```
+
+- Abre tu navegador en: `http://localhost:5000`
+- Verás la lista de productos escaneados
+- Puedes editar o eliminar cada producto
 
 ---
 
-Desarrollado con ❤️ para la comunidad de robótica e informática.
+## 📁 Estructura del Proyecto
+
+```
+CODBAR/
+├── app.py              # Servidor web Flask
+├── barcode_reader.py   # Lector de códigos de barras
+├── database.py         # Gestión de SQLite
+├── requirements.txt    # Dependencias
+├── index.html          # Interfaz (opcional)
+├── style.css           # Estilos
+├── templates/
+│   └── manage.html     # Plantilla web
+└── barcodes.db         # Base de datos (se crea automáticamente)
+```
+
+---
+
+## 🖥️ Uso con GitHub Codespaces
+
+1. Haz clic en el botón verde **"Abrir en GitHub Codespaces"**
+2. Espera a que se cree el entorno
+3. En la terminal ejecuta:
+   ```bash
+   pip install -r requirements.txt
+   python barcode_reader.py
+   ```
+
+---
+
+Desarrollado con ❤️
